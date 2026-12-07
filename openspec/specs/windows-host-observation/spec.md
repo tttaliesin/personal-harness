@@ -5,7 +5,7 @@
 현재 Windows 진단 문맥의 운영체제, 셸과 명령 후보를 재현할 수 있게 관찰한다.
 선택한 호스트 도구와 서비스 설정은 읽기 전용으로 확인하고, 실제 실행 검증에 필요한 근거는 사용자에게 안내한다.
 
-Windows Agent Devkit 공개 배포본 `0.3.5`의 호스트 수집기와 선택 조회를 기준으로 삼는다. [배포 호스트 수집기](../../../packages/windows-agent-devkit/release/scripts/collect-host.ps1)
+Windows Agent Devkit 공개 배포본 `0.3.5`의 호스트 수집기와 선택 조회를 기준으로 삼는다. [배포 호스트 수집기](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/windows-agent-devkit/release/scripts/collect-host.ps1)
 
 ## Requirements
 

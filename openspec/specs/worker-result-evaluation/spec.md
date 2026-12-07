@@ -5,7 +5,7 @@
 사용자가 원하는 결과를 관찰 가능한 완료 기준으로 표현하고, 워커의 현재 실행 결과를 그 기준에 대조한다.
 검증 근거와 운영 상태를 함께 확인해 결과 채택, 재시도, 사용자 결정 대기와 차단을 구분한다.
 
-Worker Orchestrator 공개 배포본 `0.1.6`의 구조화 작업과 검증 절차를 기준으로 삼는다. [배포 사용법](../../../packages/worker-orchestrator/release/docs/usage.md#구조화된-작업-평가)
+Worker Orchestrator 공개 배포본 `0.1.6`의 구조화 작업과 검증 절차를 기준으로 삼는다. [배포 사용법](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/worker-orchestrator/release/docs/usage.md#구조화된-작업-평가)
 
 ## Requirements
 

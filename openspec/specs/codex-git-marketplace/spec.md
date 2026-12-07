@@ -2,6 +2,9 @@
 
 ## Purpose
 
+이 문서는 기준 커밋 `283bcb2`에 포함된 이전 플러그인 배포를 기록한다.
+현재 설치 경로는 [단독 스킬 배포](../skill-and-plugin-distribution/spec.md)에 있다.
+
 Codex가 Personal Harness의 공개 기본 브랜치에서 플러그인을 찾고 설치하거나 갱신할 수 있게 한다.
 플러그인 구성과 훅 신뢰는 설치한 환경에서 관리한다.
 
@@ -50,4 +53,4 @@ Codex가 Personal Harness의 공개 기본 브랜치에서 플러그인을 찾�
 
 ## 근거
 
-[공개 카탈로그](../../../.agents/plugins/marketplace.json) · [등록과 갱신 절차](../../../docs/deployment.md#codex-git-마켓플레이스)
+[공개 카탈로그](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/.agents/plugins/marketplace.json) · [등록과 갱신 절차](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/docs/deployment.md#codex-git-마켓플레이스)

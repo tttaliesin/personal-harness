@@ -1,8 +1,9 @@
 schema: spec-driven
 
 context: |
-  Distribute maintained standalone skills through skills/ and owned plugins through the root Codex marketplace.
+  Group skills by work category under skills/custom and skills/adapters. Install them through the skills CLI.
+  Keep the runtime and references required by each standalone skill beside its SKILL.md.
+  Keep tests outside installable skill folders, and keep packaging deferred.
   Keep upstream resource locations in external-resources.toml and machine configuration in each local environment.
-  Preserve the published plugin paths, versions, and verified release bytes during repository-only changes.
-  Use openspec/specs for published behavior and openspec/changes for changes pending publication or verification.
-  Historical changes, including the retired profile installer, are under openspec/changes/archive.
+  Use openspec/specs for reference baselines and openspec/changes for changes pending publication or verification.
+  Historical changes are under openspec/changes/archive.

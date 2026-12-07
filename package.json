@@ -2,8 +2,9 @@
   "name": "@tttaliesin/personal-harness",
   "version": "0.1.0",
   "private": true,
-  "description": "Repository distribution validation",
+  "description": "Standalone skill validation",
   "scripts": {
-    "test": "node --test tests/distribution.test.mjs"
+    "test": "node --test tests/distribution.test.mjs \"tests/worker-orchestrator/**/*.test.mjs\"",
+    "test:doctor": "node --test \"tests/environment-doctor/*.test.mjs\""
   }
 }

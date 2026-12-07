@@ -6,12 +6,12 @@
 중복 생성, 미확정 응답, 승인 대기와 보관을 각 실행의 식별자에 연결해 관리한다.
 
 기준선은 Personal Harness 커밋 `a0eca5178f9b58ad727debaf5686a38076014e9e`에 포함된 Worker Orchestrator 공개 배포본 `0.1.6`이다.
-배포 매니페스트에는 원본 리비전 `7ef027ac9be7c9e175c17657b1a0fb1f9a3f0f62`가 기록돼 있다. [배포 매니페스트](../../../packages/worker-orchestrator/release/package-manifest.json)
+배포 매니페스트에는 원본 리비전 `7ef027ac9be7c9e175c17657b1a0fb1f9a3f0f62`가 기록돼 있다. [배포 매니페스트](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/worker-orchestrator/release/package-manifest.json)
 
-`0.1.7-local.1`은 이관한 개발 소스의 버전이다. [배포 기록](../../../docs/deployment.md#자체-플러그인-소스와-배포본)
+`0.1.7-local.1`은 이관한 개발 소스의 버전이다. [배포 기록](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/docs/deployment.md#자체-플러그인-소스와-배포본)
 
-공개 배포본의 컨트롤러 워크플로는 병렬 배정 조건과 호출 순서를 규정한다. [위임 기준](../../../packages/worker-orchestrator/release/workflows/controller.md#L48-L51) · [호출 순서](../../../packages/worker-orchestrator/release/workflows/controller.md#L208-L219)
-같은 배포본의 사용법은 호출 구간을 대조하는 절차를 제시한다. [병렬 배정](../../../packages/worker-orchestrator/release/docs/usage.md#L369) · [호출 구간 확인](../../../packages/worker-orchestrator/release/docs/usage.md#L393-L416)
+공개 배포본의 컨트롤러 워크플로는 병렬 배정 조건과 호출 순서를 규정한다. [위임 기준](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/worker-orchestrator/release/workflows/controller.md#L48-L51) · [호출 순서](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/worker-orchestrator/release/workflows/controller.md#L208-L219)
+같은 배포본의 사용법은 호출 구간을 대조하는 절차를 제시한다. [병렬 배정](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/worker-orchestrator/release/docs/usage.md#L369) · [호출 구간 확인](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/worker-orchestrator/release/docs/usage.md#L393-L416)
 
 ## Requirements
 

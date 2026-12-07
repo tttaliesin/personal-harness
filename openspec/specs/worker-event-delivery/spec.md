@@ -5,7 +5,7 @@
 컨트롤러가 Desktop 대화에서 승인과 종료 결과를 관찰해 현재 워커 실행에 연결한다.
 수동 관찰과 프로젝트별 푸시에서 확인한 근거를 보존하고, 전달 지연이나 중복으로 같은 결과가 다시 적용되는 일을 막는다.
 
-Worker Orchestrator 공개 배포본 `0.1.6`의 이벤트 전달 절차를 기준으로 삼는다. [배포 워크플로](../../../packages/worker-orchestrator/release/workflows/controller.md#이벤트-처리)
+Worker Orchestrator 공개 배포본 `0.1.6`의 이벤트 전달 절차를 기준으로 삼는다. [배포 워크플로](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/worker-orchestrator/release/workflows/controller.md#이벤트-처리)
 
 ## 용어
 
@@ -20,7 +20,7 @@ Worker Orchestrator 공개 배포본 `0.1.6`의 이벤트 전달 절차를 기�
 | 새 턴 시작 | Desktop이 후속 메시지를 전달하면서 새로운 컨트롤러 턴을 시작한 경우. |
 
 후속 메시지는 프로젝트, 호스트, 워커 채팅과 턴을 식별한다.
-종료 결과의 후속 메시지에는 사건 ID인 `eventId`도 들어간다. [후속 메시지 본문 형식](../../../packages/worker-orchestrator/release/lib/adapters/codex-desktop/push.mjs)
+종료 결과의 후속 메시지에는 사건 ID인 `eventId`도 들어간다. [후속 메시지 본문 형식](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/worker-orchestrator/release/lib/adapters/codex-desktop/push.mjs)
 
 ## Requirements
 

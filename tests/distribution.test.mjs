@@ -1,125 +1,157 @@
 import assert from 'node:assert/strict';
-import { lstat, readFile, readdir, realpath } from 'node:fs/promises';
-import { join } from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { resourcePaths, sha256, verifyBundle } from '../packages/repo-governance/plugin/scripts/bundle.mjs';
 
-const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
-const standalonePlugins = {
-  'personal-harness-skills': { path: './skills/custom' },
-  'personal-harness-adapters': { path: './skills/adapters' },
+const root = fileURLToPath(new URL('../', import.meta.url));
+const skills = {
+  custom: {
+    development: ['development-environment', 'environment-doctor'],
+    frontend: ['korean-typography'],
+    repository: ['create-readme', 'repo-governance', 'repo-identity', 'repository-artifacts'],
+    workflow: ['worker-orchestrator'],
+  },
+  adapters: {
+    frontend: ['taste-windows-runtime'],
+    'korean-writing': ['humanize-windows-runtime', 'ste-ko'],
+    workflow: ['openspec-workflow'],
+  },
 };
 
-// Update the pinned versions and hashes when publishing verified release directories.
-const plugins = {
-  'repo-governance': {
-    path: './packages/repo-governance/plugin',
-    requiredFiles: [
-      'hooks/codex.json',
-      'hooks/run.mjs',
-      'skills/repo-governance/SKILL.md',
-      'skills/repo-governance/scripts/check.mjs',
-    ],
-  },
-  'windows-agent-devkit': {
-    path: './packages/windows-agent-devkit/release',
-    release: {
-      version: '0.3.5',
-      inventorySha256: '6211565cdc8eafdec3e69e4c947b09953f4680b875278bc8e8c423d21d489b09',
-    },
-    requiredFiles: [
-      'dist/cli.mjs',
-      'scripts/collect-host.ps1',
-      'scripts/collect-advanced.ps1',
-      'skills/environment-doctor/SKILL.md',
-    ],
-  },
-  'worker-orchestrator': {
-    path: './packages/worker-orchestrator/release',
-    release: {
-      version: '0.1.6',
-      inventorySha256: '82b8843c95ac705494684618c7fbc29ecbb2705226c5f976ab5890389ed9435e',
-    },
-    requiredFiles: [
-      'dist/cli.mjs',
-      'lib/cli/main.mjs',
-      'skills/worker-controller/SKILL.md',
-      'skills/worker-executor/SKILL.md',
-      'workflows/worker-result.schema.json',
-    ],
-  },
-  ...standalonePlugins,
-};
-
-async function readJson(path) {
-  return JSON.parse(await readFile(path, 'utf8'));
+async function directories(folder) {
+  const entries = await readdir(folder, { withFileTypes: true });
+  return entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
 }
 
-async function standaloneSkillFolders(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  return entries
-    .filter((entry) => entry.isDirectory() && entry.name !== '.codex-plugin')
-    .map((entry) => entry.name)
-    .sort();
-}
-
-test('standalone skill directories contain regular SKILL.md files', async () => {
-  for (const { path } of Object.values(standalonePlugins)) {
-    const folders = await standaloneSkillFolders(join(root, path));
-    assert.ok(folders.length > 0, `Expected standalone skills under ${path}`);
-    for (const folder of folders) {
-      const manifest = `${path}/${folder}/SKILL.md`;
-      assert.ok((await lstat(join(root, manifest))).isFile(), `Expected a regular file at ${manifest}`);
+for (const [group, categories] of Object.entries(skills)) {
+  test(`discovers standalone ${group} skills under their categories`, async () => {
+    const groupFolder = join(root, 'skills', group);
+    assert.deepEqual(await directories(groupFolder), Object.keys(categories).sort());
+    for (const [category, names] of Object.entries(categories)) {
+      const folder = join(groupFolder, category);
+      assert.deepEqual(await directories(folder), names);
+      for (const name of names) {
+        const file = join(folder, name, 'SKILL.md');
+        assert.ok((await lstat(file)).isFile(), file);
+        const instructions = await readFile(file, 'utf8');
+        assert.ok(instructions.startsWith('---\n'));
+        assert.ok(instructions.split('---', 2)[1].split('\n').includes(`name: ${name}`));
+      }
     }
+  });
+}
+
+function runCli(path, { cwd = root, args = [], input, exitCode = 0 } = {}) {
+  const result = spawnSync(process.execPath, [path, ...args], { cwd, encoding: 'utf8', input });
+  assert.ifError(result.error);
+  assert.equal(result.status, exitCode, result.stderr + result.stdout);
+  return JSON.parse(result.stdout);
+}
+
+function runSkill(category, skill, script, options) {
+  return runCli(resolve(root, 'skills', 'custom', category, skill, script), options);
+}
+
+async function temporary(t) {
+  const parent = await realpath(tmpdir());
+  const directory = await mkdtemp(join(parent, 'harness-distribution-'));
+  t.after(async () => {
+    assert.equal(dirname(await realpath(directory)), parent);
+    assert.ok(basename(directory).startsWith('harness-distribution-'));
+    await rm(directory, { recursive: true });
+  });
+  return directory;
+}
+
+test('repo-identity checks names and descriptions from an isolated skill copy', async t => {
+  const cwd = await temporary(t);
+  const directory = join(cwd, 'repo-identity');
+  await cp(join(root, 'skills/custom/repository/repo-identity'), directory, { recursive: true });
+  const run = (script, request, exitCode = 0) =>
+    runCli(join(directory, 'scripts', script), { cwd, input: JSON.stringify(request), exitCode });
+  const textRequest = text => ({ schemaVersion: 3, operation: 'check', sources: [{ kind: 'text', text }], context: {} });
+  const report = run('check.mjs', { ...textRequest('product-inventory-api'), check: 'name' });
+  assert.equal(report.decision, 'pass');
+  assert.equal(report.observed.find(entry => entry.kind === 'source-policy')?.target,
+    await realpath(join(directory, 'assets/policy.json')));
+
+  assert.ok(run('check-name.mjs', textRequest('inventory_api'), 2).findings.some(finding => finding.code === 'name-format'));
+  assert.equal(run('check-description.mjs', textRequest('재고 현황을 조회하는 업무 API')).decision, 'pass');
+  assert.ok(run('check-description.mjs', textRequest('TODO'), 2).findings.some(finding => finding.code === 'placeholder'));
+
+  const exception = textRequest('Inventory.API');
+  exception.context.productPath = 'product.json';
+  await writeFile(join(cwd, 'product.json'), JSON.stringify({
+    schemaVersion: 1, readmeProfile: 'unrelated-profile',
+    repositoryNameException: { name: 'Inventory.API', source: 'platform contract', scope: 'inventory', expires: 'until replaced' },
+  }));
+  assert.equal(run('check-name.mjs', exception).decision, 'pass');
+});
+
+test('repo-governance handles commit messages and delegates identity checks', () => {
+  const execute = (check, text, exitCode) => runSkill('repository', 'repo-governance', 'scripts/check.mjs', {
+    exitCode,
+    input: JSON.stringify({ schemaVersion: 3, operation: 'check', check, sources: [{ kind: 'text', text }], context: {} }),
+  });
+  assert.equal(execute('commit-message', 'fix: 재고 조회 오류를 고친다', 0).decision, 'pass');
+  for (const check of ['name', 'description']) {
+    const report = execute(check, 'product-inventory-api', 3);
+    assert.equal(report.decision, 'needs-context');
+    assert.match(report.findings[0].message, /repo-identity/);
   }
 });
 
-test('the public Codex marketplace points to complete plugin distributions', async (t) => {
-  const catalog = await readJson(join(root, '.agents/plugins/marketplace.json'));
-  assert.equal(catalog.name, 'personal-harness');
-  assert.deepEqual(catalog.plugins.map(({ name }) => name).sort(), Object.keys(plugins).sort());
-
-  for (const { name, source } of catalog.plugins) {
-    await t.test(name, async () => {
-      const { path, requiredFiles = [], release } = plugins[name];
-      assert.equal(source.source, 'local');
-      assert.equal(source.path, path);
-      const directory = join(root, path);
-      assert.equal(await realpath(directory), directory, `Redirected plugin directory ${path}`);
-
-      const paths = await resourcePaths(directory);
-      const { name: manifestName, version, skills } = await readJson(join(directory, '.codex-plugin/plugin.json'));
-      assert.equal(manifestName, name);
-      assert.ok(typeof version === 'string' && version.length > 0, 'Expected a plugin version');
-      if (paths.includes('plugin.json')) {
-        const portable = await readJson(join(directory, 'plugin.json'));
-        assert.equal(portable.name, name);
-        assert.equal(portable.version, version);
-      }
-      for (const relativePath of requiredFiles) {
-        assert.ok(paths.includes(relativePath), `Missing runtime file ${relativePath}`);
-      }
-
-      if (Object.hasOwn(standalonePlugins, name)) {
-        const folders = await standaloneSkillFolders(directory);
-        const expectedSkills = folders.map((folder) => `./${folder}/`);
-        assert.ok(Array.isArray(skills), `Expected ${name} to list its skill directories`);
-        assert.deepEqual([...skills].sort(), expectedSkills);
-      } else if (release) {
-        assert.equal(version, release.version);
-        const sortedPaths = [...paths].sort((left, right) => Buffer.compare(Buffer.from(left), Buffer.from(right)));
-        const properties = await Promise.all(sortedPaths.map(async (relativePath) => {
-          const bytes = await readFile(join(directory, relativePath));
-          return `${JSON.stringify(relativePath)}:${JSON.stringify(sha256(bytes))}`;
-        }));
-        // The release digests use compact, ASCII-escaped JSON in sorted path order.
-        const inventory = `{${properties.join(',')}}`.replace(/[\u007f-\uffff]/g,
-          (unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`);
-        assert.equal(sha256(inventory), release.inventorySha256, `Published files changed for ${name}@${version}`);
-      } else {
-        await verifyBundle({ pack: false, directory });
-      }
+test('standalone README checks use the target README language in authoring guidance', () => {
+  for (const text of ['# Example\n\nRead the guide to run the project.', '# 예제\n\n프로젝트 실행 방법을 확인합니다.']) {
+    const report = runSkill('repository', 'create-readme', 'scripts/check-readme.mjs', {
+      input: JSON.stringify({ schemaVersion: 3, operation: 'check', sources: [{ kind: 'text', text }], context: {} }),
     });
+    assert.equal(report.decision, 'pass');
+    const guidance = report.semanticChecks.find(check => check.ruleId === 'K3');
+    assert.match(guidance.question, /language requested by the user or established for the target README/);
+    assert.doesNotMatch(guidance.question, /\b(?:Korean|English)\b/);
   }
+});
+
+test('file inclusion validates only product fields used for the Git candidate', async t => {
+  const cwd = await temporary(t);
+  execFileSync('git', ['init', '--quiet'], { cwd, windowsHide: true });
+  await mkdir(join(cwd, '.out'));
+  await writeFile(join(cwd, '.gitignore'), '.out/\n');
+  await writeFile(join(cwd, '.out', 'sample.log'), 'Test output\n');
+  const productPath = join(cwd, 'product.json');
+  const run = (sources, exitCode) => runSkill('repository', 'repository-artifacts', 'scripts/check-file-scope.mjs', {
+    exitCode, cwd,
+    input: JSON.stringify({ schemaVersion: 3, operation: 'check', check: 'file-scope', sources,
+      context: { repository: cwd, productPath } }),
+  });
+  const files = [{ kind: 'file', path: '.out/sample.log' }];
+  const product = {
+    schemaVersion: 1,
+    outputBoundaries: [{ path: '.out/', purpose: null }],
+    readmeProfile: 'example-profile',
+    repositoryNameException: 17,
+    commitConvention: 'unrelated',
+    branchNamespace: false,
+  };
+  await writeFile(productPath, JSON.stringify(product));
+  assert.equal(run(files, 0).decision, 'pass');
+
+  execFileSync('git', ['-c', 'core.autocrlf=false', 'add', '-f', '--', '.out/sample.log'], { cwd, windowsHide: true });
+  assert.ok(run([{ kind: 'index' }], 2).findings.some(finding => finding.code === 'included-output'));
+
+  await writeFile(productPath, JSON.stringify({ ...product, outputBoundaries: [{ path: '../outside' }] }));
+  assert.match(run(files, 1).findings[0].message, /portable relative path/);
+  await writeFile(productPath, JSON.stringify({ ...product, baseRef: 42 }));
+  assert.match(run(files, 1).findings[0].message, /product\.baseRef/);
+});
+
+test('worker skill runs its CLI and reports supported operations', () => {
+  const report = runSkill('workflow', 'worker-orchestrator', 'scripts/run-skill.mjs', { args: ['capabilities'] });
+  assert.equal(report.ok, true);
+  assert.equal(report.adapter, 'codex-desktop');
+  assert.ok(report.supports.includes('work-spec'));
 });

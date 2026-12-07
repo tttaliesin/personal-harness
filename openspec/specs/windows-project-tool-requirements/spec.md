@@ -5,7 +5,7 @@
 지정한 프로젝트의 개발 도구 요구를 정적 선언에서 읽고, 실제 진단 문맥에서 확보한 관찰로 요구와 권장 구성의 차이를 설명한다.
 언어 도구의 적용 범위와 공식 지원 근거를 각각 제공한다.
 
-Windows Agent Devkit 공개 배포본 `0.3.5`의 프로젝트 도구 진단을 기준으로 삼는다. [배포 진단 문서](../../../packages/windows-agent-devkit/release/docs/diagnostic-cli.md)
+Windows Agent Devkit 공개 배포본 `0.3.5`의 프로젝트 도구 진단을 기준으로 삼는다. [배포 진단 문서](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/windows-agent-devkit/release/docs/diagnostic-cli.md)
 
 ## Requirements
 

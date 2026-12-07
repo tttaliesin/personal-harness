@@ -54,6 +54,62 @@ channel = "latest"
 package = "NuGet.Mcp.Server"
 entrypoint = "nuget-mcp-server"
 
+# Source revisions for the create-readme templates.
+
+[references.readme-vercel-skills]
+source = "https://github.com/vercel-labs/skills.git"
+channel = "git-ref"
+ref = "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862"
+paths = ["README.md", "LICENSE"]
+
+[references.readme-mise]
+source = "https://github.com/jdx/mise.git"
+channel = "git-ref"
+ref = "9c5c584c910b698f3f1607dafb55c0e990ceb4eb"
+paths = ["README.md", "LICENSE"]
+
+[references.readme-superpowers]
+source = "https://github.com/obra/superpowers.git"
+channel = "git-ref"
+ref = "22f0b463e7a5e579904dd6211a520321035526f7"
+paths = ["README.md", "LICENSE"]
+
+[references.readme-serverless-recipes]
+source = "https://github.com/Azure-Samples/serverless-recipes-javascript.git"
+channel = "git-ref"
+ref = "2b05da6daca68fcb571da103c3efe5b4dc765661"
+paths = ["README.md", "LICENSE"]
+
+[references.readme-bubble-tea]
+source = "https://github.com/charmbracelet/bubbletea.git"
+channel = "git-ref"
+ref = "f1c10be822359ffdfe10c369bd33caaad9dbb0d4"
+paths = ["README.md", "LICENSE"]
+
+[references.readme-gum]
+source = "https://github.com/charmbracelet/gum.git"
+channel = "git-ref"
+ref = "b4a8eceee6552a61d683934ff736b998e3d4c80b"
+paths = ["README.md", "LICENSE"]
+
+[references.readme-bat]
+source = "https://github.com/sharkdp/bat.git"
+channel = "git-ref"
+ref = "384e666778651a82d18f896698b2983ecdcf054a"
+paths = ["README.md", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[references.readme-prometheus]
+source = "https://github.com/prometheus/prometheus.git"
+channel = "git-ref"
+ref = "683552c05eb17c9838b1bdd7b2cd9adfe31ee9d3"
+paths = ["README.md", "LICENSE", "NOTICE"]
+
+[references.readme-nvm]
+source = "https://github.com/nvm-sh/nvm.git"
+channel = "git-ref"
+ref = "9ac2cbb95f4bd7a978903a9032d1867cb9347e56"
+paths = ["README.md", "LICENSE.md"]
+
 [tools.codegraph]
 kind = "npm"
 source = "https://github.com/colbymchenry/codegraph"

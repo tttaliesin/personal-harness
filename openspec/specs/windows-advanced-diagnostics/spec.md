@@ -5,7 +5,7 @@
 기본 언어 진단의 도구 선택 근거를 보완하고, 사용자가 선택한 앱 설치 목록·편집기·볼륨·GitHub 인증의 확인 범위를 명시한다.
 각 조회는 확인 가능한 메타데이터와 실패·미확인 사유를 제공한다.
 
-Windows Agent Devkit 공개 배포본 `0.3.5`의 추가 조회를 기준으로 삼는다. [배포 CLI](../../../packages/windows-agent-devkit/release/dist/cli.mjs)
+Windows Agent Devkit 공개 배포본 `0.3.5`의 추가 조회를 기준으로 삼는다. [배포 CLI](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/windows-agent-devkit/release/dist/cli.mjs)
 
 ## Requirements
 
@@ -69,7 +69,7 @@ Windows Agent Devkit 공개 배포본 `0.3.5`의 추가 조회를 기준으로 �
 
 ### Requirement: Observe the requested app installation list
 
-`--app`은 선택한 Codex 실행 파일로 레거시 `windows-agent-devkit-local`의 설치 목록을 조회해야 한다(MUST). [배포 CLI의 설치 목록 조회](../../../packages/windows-agent-devkit/release/dist/cli.mjs#L14933-L14945)
+`--app`은 선택한 Codex 실행 파일로 레거시 `windows-agent-devkit-local`의 설치 목록을 조회해야 한다(MUST). [배포 CLI의 설치 목록 조회](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/windows-agent-devkit/release/dist/cli.mjs#L14933-L14945)
 
 #### Scenario: 설치와 활성 상태 확인
 

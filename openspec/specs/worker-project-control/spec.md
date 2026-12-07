@@ -5,7 +5,7 @@
 기존 Codex Desktop 입력창에서 프로젝트별 컨트롤러 역할을 확인하고 운영 권한을 기록한다.
 작업 저장소, Desktop 프로젝트, 상태 저장소의 범위를 식별해 다른 프로젝트의 대화와 상태를 섞지 않는다.
 
-Worker Orchestrator 공개 배포본 `0.1.6`의 역할 조회와 프로젝트 운영 위임을 기준으로 삼는다. [배포 워크플로](../../../packages/worker-orchestrator/release/workflows/controller.md#프로젝트-위임-기록)
+Worker Orchestrator 공개 배포본 `0.1.6`의 역할 조회와 프로젝트 운영 위임을 기준으로 삼는다. [배포 워크플로](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/worker-orchestrator/release/workflows/controller.md#프로젝트-위임-기록)
 
 ## Requirements
 

@@ -5,7 +5,7 @@
 프로젝트에 선언된 작업 실행기와 CI의 호출 근거를 읽어 기존 작업을 유지하거나 공통 작업을 새로 제안할 조건을 제시한다.
 정적으로 판단할 수 없는 부분과 사용자가 직접 확인할 명령도 함께 기록한다.
 
-Windows Agent Devkit 공개 배포본 `0.3.5`의 작업 실행기 진단을 기준으로 삼는다. [배포 실행기 문서](../../../packages/windows-agent-devkit/release/docs/task-runners.md)
+Windows Agent Devkit 공개 배포본 `0.3.5`의 작업 실행기 진단을 기준으로 삼는다. [배포 실행기 문서](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/windows-agent-devkit/release/docs/task-runners.md)
 
 ## Requirements
 

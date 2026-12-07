@@ -5,8 +5,8 @@
 설치된 Windows Agent Devkit의 읽기 전용 진단을 호출하고, 결과를 사용자와 연동 도구가 같은 기준으로 해석할 수 있게 한다.
 대상 프로젝트와 진단 도구의 실행 조건을 각각 확인한다.
 
-기준선은 Personal Harness 커밋 `a0eca5178f9b58ad727debaf5686a38076014e9e`에 포함된 Windows Agent Devkit 공개 배포본 `0.3.5`다. [배포 매니페스트](../../../packages/windows-agent-devkit/release/.codex-plugin/plugin.json)
-배포 기록의 Devkit 원본 이관 커밋은 `2ccf5538f6ebfd6c0179c9467ae53c10a18f76d4`다. [배포 기록](../../../docs/deployment.md#자체-플러그인-소스와-배포본)
+기준선은 Personal Harness 커밋 `a0eca5178f9b58ad727debaf5686a38076014e9e`에 포함된 Windows Agent Devkit 공개 배포본 `0.3.5`다. [배포 매니페스트](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/packages/windows-agent-devkit/release/.codex-plugin/plugin.json)
+배포 기록의 Devkit 원본 이관 커밋은 `2ccf5538f6ebfd6c0179c9467ae53c10a18f76d4`다. [배포 기록](https://github.com/tttaliesin/personal-harness/blob/283bcb24f11bfa020c83d829b6f1a67eafb41e9d/docs/deployment.md#자체-플러그인-소스와-배포본)
 
 ## Requirements
 

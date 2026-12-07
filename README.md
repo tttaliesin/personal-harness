@@ -63,7 +63,8 @@ npx skills@latest add https://github.com/tttaliesin/personal-harness/tree/main/s
 ## 수정과 검증
 
 스킬은 `skills/<그룹>/<작업 분류>/<스킬 이름>/`에 있습니다.
-수정할 스킬의 `SKILL.md`에서 실행 명령과 참조를 확인한 뒤, 저장소 루트에서 `npm test`를 실행합니다.
+수정할 스킬의 `SKILL.md`에서 실행 명령과 참조를 확인합니다.
+저장소 루트에서 Node.js 24 이상으로 `npm test`를 실행합니다.
 Windows 진단 테스트는 [런타임 준비](skills/custom/development/environment-doctor/docs/diagnostic-cli.md#실행-전제조건)를 마친 뒤 루트에서 `npm run test:doctor`로 실행합니다.
 
 - 파일을 둘 위치와 검증 절차를 확인합니다. [개발과 검증](docs/repository-workflows.md)

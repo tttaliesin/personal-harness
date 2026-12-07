@@ -21,10 +21,10 @@
 
 | 설치할 어댑터 | 준비하고 사용할 외부 리소스 |
 |---|---|
-| [`openspec-workflow`](../skills/adapters/openspec-workflow/SKILL.md) | 공식 OpenSpec CLI. 대상 저장소의 OpenSpec 도입이나 기존 변경을 다룰 때 사용 |
-| [`ste-ko`](../skills/adapters/ste-ko/SKILL.md) | `beamonic/ste-ko`의 규격과 참조 문서. 한국어 기술 문서의 작성과 수정에 사용 |
-| [`taste-windows-runtime`](../skills/adapters/taste-windows-runtime/SKILL.md) | 원본 Taste 플러그인과 Windows의 Chrome 또는 Edge. Taste의 브라우저 검사 명령을 실행할 때 사용 |
-| [`humanize-windows-runtime`](../skills/adapters/humanize-windows-runtime/SKILL.md) | 원본 `humanize-korean` 스킬과 Python. Windows에서 준비·윤문·검증 단계에 쓸 경로와 실행 파일을 정할 때 사용 |
+| [`openspec-workflow`](../skills/adapters/workflow/openspec-workflow/SKILL.md) | 공식 OpenSpec CLI. 대상 저장소의 OpenSpec 도입이나 기존 변경을 다룰 때 사용 |
+| [`ste-ko`](../skills/adapters/korean-writing/ste-ko/SKILL.md) | `beamonic/ste-ko`의 규격과 참조 문서. 한국어 기술 문서의 작성과 수정에 사용 |
+| [`taste-windows-runtime`](../skills/adapters/frontend/taste-windows-runtime/SKILL.md) | 원본 Taste 플러그인과 Windows의 Chrome 또는 Edge. Taste의 브라우저 검사 명령을 실행할 때 사용 |
+| [`humanize-windows-runtime`](../skills/adapters/korean-writing/humanize-windows-runtime/SKILL.md) | 원본 `humanize-korean` 스킬과 Python. Windows에서 준비·윤문·검증 단계에 쓸 경로와 실행 파일을 정할 때 사용 |
 
 `ste-ko`의 `SKILL.md`는 `beamonic/ste-ko`의 기본 브랜치에 있는 `SPEC.md`, `dictionary.md`, `tasks.md`를 가리킨다.
 원본 저장소와 다른 참조 문서의 경로는 매니페스트의 `references.ste-ko`에서 확인한다.
@@ -39,7 +39,7 @@
 | NuGet MCP | 작업에 필요한 패키지 버전, 호환성, 피드와 의존성 그래프를 확인 |
 | `feature-sliced-design` | FSD 채택을 확인한 저장소에서 파일 배치, 슬라이스, 공개 API와 import 경계를 검토 |
 | Taste Skill | 웹사이트를 만들거나 시각 디자인을 개선 |
-| [`korean-typography`](../skills/custom/korean-typography/SKILL.md) | 한국어 웹·앱 UI의 서체, 혼합 조판, 줄바꿈과 글꼴 로딩을 확인 |
+| [`korean-typography`](../skills/custom/frontend/korean-typography/SKILL.md) | 한국어 웹·앱 UI의 서체, 혼합 조판, 줄바꿈과 글꼴 로딩을 확인 |
 
 파일 경로를 알거나 정확한 문자열을 찾을 때는 파일 읽기와 텍스트 검색을 사용한다.
 문서 도구에서 대상 버전을 지원하지 않으면 공식 문서와 소스로 확인한다.
