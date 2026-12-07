@@ -79,7 +79,7 @@ export function requestFrom(value, argv, defaultBundlePath, { source = false, al
 }
 
 export function productFrom(product) {
-  fields(product, ['schemaVersion'], ['bundle','sources','baseRef','outputBoundaries','readmeProfile','branchNamespace','repositoryNameException','commitConvention'], 'product');
+  fields(product, ['schemaVersion'], ['bundle','sources','baseRef','outputBoundaries','readmeProfile','branchNamespace','repositoryNameException','repositoryNameRule','commitConvention'], 'product');
   if (product.schemaVersion !== 1) throw new Missing('Unsupported product schemaVersion (expected 1)');
   if ('bundle' in product) {
     fields(product.bundle, ['version','sha256'], [], 'product.bundle');

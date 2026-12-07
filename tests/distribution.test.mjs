@@ -91,6 +91,41 @@ test('repo-identity checks names and descriptions from an isolated skill copy', 
   assert.equal(run('check-name.mjs', exception).decision, 'pass');
 });
 
+test('repo-identity checks the applicable naming rule and uses its defaults for unconfigured repositories', async t => {
+  const cwd = await temporary(t);
+  const productPath = 'product.json';
+  const productContext = { productPath };
+  const organizationRule = { source: 'Organization service naming guide', pattern: 'svc_[a-z0-9]+(?:_[a-z0-9]+)*' };
+  const repositoryRule = { source: 'Repository naming guide', pattern: '[a-z]+' };
+  const selectedContext = { productPath, repositoryNameRule: organizationRule };
+  const request = (text, context, check = 'name') => ({
+    schemaVersion: 3, operation: 'check', check, sources: [{ kind: 'text', text }], context,
+  });
+  const run = (text, context, exitCode = 0, script = 'check-name.mjs') => runSkill('repository', 'repo-identity', `scripts/${script}`, {
+    cwd, exitCode, input: JSON.stringify(request(text, context)),
+  });
+  await writeFile(join(cwd, productPath), JSON.stringify({
+    schemaVersion: 1, repositoryNameRule: repositoryRule,
+    repositoryNameException: { name: 'Inventory.API', source: 'platform contract', scope: 'inventory', expires: 'until replaced' },
+  }));
+
+  assert.equal(run('team-orders', {}, 2).findings[0].code, 'name-category');
+  assert.equal(run('payments', productContext).decision, 'pass');
+  const organizationResult = run('svc_order_history', selectedContext, 0, 'check.mjs');
+  assert.equal(organizationResult.decision, 'pass');
+  assert.equal(organizationResult.observed.find(entry => entry.kind === 'repository-name-rule')?.target, organizationRule.source);
+  assert.equal(run('product-inventory-api', selectedContext, 2).findings[0].code, 'name-convention');
+  assert.equal(run('svc_order_history\n', selectedContext, 2).findings[0].code, 'name-convention');
+  assert.equal(run('Inventory.API', selectedContext).decision, 'pass');
+  assert.equal(run('product-inventory-api', { repositoryNameRule: { source: 'Incomplete naming guide' } }, 3).decision, 'needs-context');
+  assert.equal(run('product-inventory-api', { repositoryNameRule: { source: 'Malformed naming guide', pattern: '[' } }, 1).decision, 'error');
+
+  const commitReport = runSkill('repository', 'repo-governance', 'scripts/check.mjs', {
+    cwd, input: JSON.stringify(request('fix: 재고 조회를 고친다', productContext, 'commit-message')),
+  });
+  assert.equal(commitReport.decision, 'pass');
+});
+
 test('repo-governance handles commit messages and delegates identity checks', () => {
   const execute = (check, text, exitCode) => runSkill('repository', 'repo-governance', 'scripts/check.mjs', {
     exitCode,

@@ -34,7 +34,7 @@ function readRequest(value, argv, criterion) {
     throw Error('Expected schemaVersion 3, operation check and check name or description');
   }
 
-  fields(value.context, [], ['repository', 'productPath', 'bundlePath', 'baseRef'], 'context');
+  fields(value.context, [], ['repository', 'productPath', 'bundlePath', 'baseRef', 'repositoryNameRule'], 'context');
   const context = { ...value.context };
   const flags = new Map([['--repository', 'repository'], ['--product', 'productPath'], ['--bundle', 'bundlePath']]);
   for (let i = 0; i < argv.length; i += 2) {
@@ -45,7 +45,9 @@ function readRequest(value, argv, criterion) {
     }
     context[key] = argument;
   }
-  for (const [key, val] of Object.entries(context)) string(val, key);
+  for (const [key, val] of Object.entries(context)) {
+    if (key !== 'repositoryNameRule') string(val, key);
+  }
   if (context.bundlePath) throw new Missing('Use the checker shipped with the selected bundle.');
 
   if (!Array.isArray(value.sources)) throw Error('sources must be an array');
@@ -88,7 +90,8 @@ async function loadProduct(context, kind, observed) {
   const product = await readJson(file, 'product', observed);
   fields(product, ['schemaVersion'], null, 'product');
   if (product.schemaVersion !== 1) throw new Missing('Unsupported product schemaVersion (expected 1)');
-  if (kind !== 'name' || !Object.hasOwn(product, 'repositoryNameException')) return;
+  if (kind !== 'name') return;
+  if (!Object.hasOwn(product, 'repositoryNameException')) return product;
 
   const exception = product.repositoryNameException;
   fields(exception, ['name', 'source', 'scope', 'expires'], [], 'repositoryNameException');
@@ -100,7 +103,20 @@ async function loadProduct(context, kind, observed) {
     string(exception[key], 'repositoryNameException.' + key);
     if (/[\x00-\x1f\x7f\u2028\u2029]/u.test(exception[key])) throw Error('Invalid repositoryNameException.' + key);
   }
-  return { repositoryNameException: exception };
+  return product;
+}
+
+function selectRepositoryNameRule(context, product, observed) {
+  const input = Object.hasOwn(context, 'repositoryNameRule') ? context : product;
+  if (!input || !Object.hasOwn(input, 'repositoryNameRule')) return;
+  const rule = input.repositoryNameRule;
+  fields(rule, ['source', 'pattern'], [], 'repositoryNameRule');
+  string(rule.source, 'repositoryNameRule.source');
+  string(rule.pattern, 'repositoryNameRule.pattern');
+  const expression = new RegExp(rule.pattern, 'u');
+  const pattern = `^(?:${expression.source})(?![\\s\\S])`;
+  observed.push({ kind: 'repository-name-rule', target: rule.source, digestOrOid: sha(JSON.stringify(rule)) });
+  return { source: rule.source, pattern };
 }
 
 export async function runRequest(requestText, argv, checkFor, fixedCriterion) {
@@ -125,10 +141,12 @@ export async function runRequest(requestText, argv, checkFor, fixedCriterion) {
     const { text, context } = readRequest(request, argv, criterion);
     const policy = await loadPolicy(result.observed);
     const product = await loadProduct(context, criterion.kind, result.observed);
+    const repositoryNameRule = criterion.kind === 'name' ? selectRepositoryNameRule(context, product, result.observed) : undefined;
     result.rulesVersion = rulesVersion;
     result.observed.push({ kind: 'text', target: criterion.kind, digestOrOid: sha(text) });
     criterion.evaluate({ text }, policy, {
       product,
+      repositoryNameRule,
       violation(code, message) {
         result.decision = 'violation';
         result.findings.push({ ruleId: criterion.ruleId, code, message, target: criterion.kind });

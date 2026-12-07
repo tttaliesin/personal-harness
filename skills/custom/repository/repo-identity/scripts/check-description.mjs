@@ -12,9 +12,10 @@ export const criterion = {
   kind: 'description',
   ruleId: 'K2',
   evaluate: description,
-  question: "What one-line Korean description helps someone identify the repository and the work it does today?",
+  question: "Does the one-line description explain the repository's current purpose in the applicable language, with Korean as the default?",
   requiredEvidence: [
     "actual target, current entry points, and supported behavior",
+    "the user's language request or the repository's description language rule, if specified",
   ],
 };
 

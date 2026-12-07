@@ -22,6 +22,7 @@
 | `baseRef` | 브랜치 작업의 기본 기준을 저장소에서 별도로 정할 때 쓴다. |
 | `outputBoundaries` | 저장소 내부에 둘 로컬 출력 경로를 선언한다. 각 항목에는 `path`, `purpose`, `lifetime`을 쓴다. |
 | `branchNamespace` | 호스트나 기존 자동화가 소비하는 정확한 접두어를 선언한다. |
+| `repositoryNameRule` | `repo-identity`에서 대상 저장소나 조직의 명명 규칙을 검사할 때 쓴다. `source`에 규칙의 출처를, `pattern`에 이름 전체를 검사할 정규식 문자열을 적는다. |
 | `repositoryNameException` | `repo-identity`에서 플랫폼이 요구하는 정확한 저장소 이름을 검사할 때 쓴다. |
 | `commitConvention` | 외부 기여 대상이 사용하는 `upstream-area`와 실제 area 목록을 선언한다. |
 

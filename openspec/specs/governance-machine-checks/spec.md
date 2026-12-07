@@ -15,7 +15,9 @@
 직접 CLI는 Node.js 22.18 이상에서 stdin으로 JSON 요청 한 건을 받아야 한다(MUST).
 검사기는 Git 후보를 읽을 때 Git을 사용해야 한다(MUST).
 요청은 `schemaVersion: 3`, `operation: "check"`, `check`, `sources`, `context`를 사용해야 한다(MUST).
-`context`에는 `repository`, `bundlePath`, `productPath`, `baseRef`만 지정할 수 있다.
+`context`의 공통 필드는 `repository`, `bundlePath`, `productPath`, `baseRef`다.
+`repo-identity`는 이름 검사용 `context.repositoryNameRule`을 지원해야 한다(MUST).
+`repositoryNameRule`은 규칙의 출처인 `source`와 이름 전체에 적용할 정규식 문자열 `pattern`을 포함한다.
 
 #### Scenario: 규칙에 맞는 Source를 제공
 
@@ -74,13 +76,30 @@
 
 ### Requirement: Apply the published name and description mechanical conditions
 
-`name`은 공개 정책의 K1 표기와 첫 분류를 확인하고 `description`은 K2의 한 줄과 작성용 자리표시자를 확인해야 한다(MUST).
+`name`은 요청의 `context.repositoryNameRule`, 제품 설정의 `repositoryNameRule`, 공개 기본안 순서로 적용할 규칙을 선택해야 한다(MUST).
+대상 규칙이 선택되면 이름 전체를 해당 규칙의 `pattern`에 대조해야 한다(MUST).
+기본안은 저장소 이름의 케밥 케이스와 다섯 분류를 검사한다.
+유효하게 선언한 플랫폼 이름 예외와 후보가 정확히 일치하면 해당 후보는 이름 검사에 통과한다.
+`description`은 한 줄 제한과 작성용 자리표시자 유무를 확인해야 한다(MUST).
 
 #### Scenario: 잘못된 표기와 분류를 구분
 
+- **GIVEN** 대상 명명 규칙이 지정되지 않았다.
 - **WHEN** 이름이 소문자 영숫자 케밥 케이스의 최소 두 단어 조건을 어기거나 그 표기를 만족하지만 첫 분류가 허용 목록 밖에 있다.
 - **THEN** 검사기는 각각 `name-format`, `name-category`를 보고한다.
 - **AND** 유효한 제품 예외의 정확한 이름과 일치하면 이름의 기계 조건을 통과한다.
+
+#### Scenario: 대상 규칙으로 후보를 검사한다
+
+- **GIVEN** 제품 설정에서 한 단어를 허용하고 요청에서 `svc_`로 시작하는 스네이크 케이스를 지정했다.
+- **WHEN** `svc_order_history`와 `product-inventory-api`를 검사한다.
+- **THEN** 검사기는 요청의 명명 규칙을 선택해 `svc_order_history`에 `pass`를 반환한다.
+- **AND** 선택한 규칙에 맞지 않는 `product-inventory-api`에 `name-convention` 위반을 반환한다.
+
+#### Scenario: 선택한 규칙에 필수 값이 빠지거나 정규식이 올바르지 않음
+
+- **WHEN** 선택한 규칙에 필수 값이 빠졌거나 정규식이 올바르지 않다.
+- **THEN** 검사기는 각각 `needs-context`와 `error`를 반환한다.
 
 #### Scenario: 마침표만 다른 두 설명
 
