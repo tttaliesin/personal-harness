@@ -14,7 +14,7 @@ export const criterion = {
   kind: 'pull-request',
   ruleId: 'K6',
   evaluate: pr,
-  question: "What changed, why, and what was actually verified? Give the reviewer a concise Korean explanation for this head and base, with impact when it affects others.",
+  question: "Does the title identify the change? In the body, explain why it changed, what was verified for this head and base, and any relevant impact. Use the language requested by the user, required by the repository, or Korean by default.",
   requiredEvidence: [
     "actual remote repository, existing PR or explicit creation refs and comparison revisions",
     "current diff, related work, requested stage and verification records",

@@ -30,7 +30,7 @@ export async function runRequest(requestText, argv, runtime, loadCriterion, { fi
       const defaultBundle = fixedKind && !isSourceLayout ? bundlePath : undefined;
       const request = requestFrom(json, argv, defaultBundle, { source, allowMissingBundle: isSourceLayout });
       const criteria = request.context.bundlePath ? loadCriteria : loadSourceCriteria;
-      const { policy, product } = await criteria(request.context, result.observed);
+      const { policy, product } = await criteria(request, result.observed);
       result.rulesVersion = rulesVersion;
       const input = await readInput(request, product, result.observed);
       function finding(decision, code, message, target = input.target) {

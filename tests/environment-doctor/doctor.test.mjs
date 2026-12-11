@@ -86,14 +86,37 @@ test('언어 요구가 없는 프로젝트는 런타임과 Nu 설치를 요구�
   assert.ok(!report.checks.some((check) => /Nu 설치/.test(check.message)));
 });
 
+test('진단 셸의 PowerShell 7 실행 기준과 7.6 LTS 권장판을 각각 판정한다', () => {
+  const { project, host } = fixture();
+  const cases = [
+    { version: '5.1.19041', compatibility: 'violated', recommendation: 'different', status: 'warn' },
+    { version: '7.0.0', compatibility: 'satisfied', recommendation: 'different', status: 'warn' },
+    { version: '7.5.0', compatibility: 'satisfied', recommendation: 'different', status: 'warn' },
+    { version: '7.6.9', compatibility: 'satisfied', recommendation: 'aligned', status: 'pass' },
+  ];
+  for (const { version, compatibility, recommendation, status } of cases) {
+    host.context.diagnosticShell.version = version;
+    const checks = buildReport(project, host).checks;
+    const shell = checks.find((item) => item.checkId === 'SH-01');
+    const recommended = checks.find((item) => item.checkId === 'RCM-01');
+    assert.equal(shell.compatibility, compatibility, version);
+    assert.equal(shell.recommendation.status, recommendation, version);
+    assert.equal(shell.status, status, version);
+    assert.equal(recommended.recommendation.status, recommendation, version);
+  }
+});
+
 test('셸 버전 미확인을 권장 차이로 확정하지 않는다', () => {
   const { project, host } = fixture();
-  host.context.diagnosticShell.version = null;
-  const checks = buildReport(project, host).checks;
-  for (const id of ['SH-01', 'RCM-01']) {
-    const check = checks.find((item) => item.checkId === id);
-    assert.equal(check.status, 'unknown');
-    assert.equal(check.recommendation.status, 'unknown');
+  for (const version of [null, 'unrecognized']) {
+    host.context.diagnosticShell.version = version;
+    const checks = buildReport(project, host).checks;
+    for (const id of ['SH-01', 'RCM-01']) {
+      const check = checks.find((item) => item.checkId === id);
+      assert.equal(check.status, 'unknown');
+      assert.equal(check.compatibility, 'unknown');
+      assert.equal(check.recommendation.status, 'unknown');
+    }
   }
 });
 

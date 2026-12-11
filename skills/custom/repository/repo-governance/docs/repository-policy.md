@@ -1,53 +1,42 @@
 # 기준과 제품 설정
 
-스킬 루트의 [SPEC](../SPEC.md)에 업무별 규약과 기준 원본을 연결한다.
-[policy.json](../assets/policy.json)에는 기계로 확인할 조건을 둔다.
-제품에서 다른 값이 필요한 때만 이 문서의 설정을 사용한다.
-
-## 정책 확인
-
-[검사 명령](checker.md)은 현재 스킬의 정책을 읽는다.
-기존 제품 입력의 형식과 선택 조건은 아래 표를 따른다.
+작업별 규약을 적용하고, 직접 검사에 제품별 값이 필요하면 제품 파일을 지정한다. [저장소 작업 명세](../SPEC.md)
+공통 검사 정책은 스킬의 [policy.json](../assets/policy.json)에 있다.
 
 ## 제품별 최소 입력
 
-제품별 값 없이도 스킬을 사용할 수 있다.
-기본 출력 경계는 빈 배열이다.
-설정이 필요한 경우 [제품 입력 예시](../assets/product.example.json)를 읽는다.
+제품 파일은 선택 사항이다.
+지정하는 경우 JSON 객체의 `schemaVersion`은 정수 `1`로 유지한다.
+검사기는 현재 검사에서 사용하는 필드의 타입과 조건을 확인한다.
 
-| 필드 | 사용할 때 |
-| --- | --- |
-| `schemaVersion` | 현재 값은 `1`이다. |
-| `sources` | 제품이 실제로 유지하는 계약이나 작업 기준의 경로를 추가할 때 쓴다. |
-| `baseRef` | 브랜치 작업의 기본 기준을 저장소에서 별도로 정할 때 쓴다. |
-| `outputBoundaries` | 저장소 내부에 둘 로컬 출력 경로를 선언한다. 각 항목에는 `path`, `purpose`, `lifetime`을 쓴다. |
-| `branchNamespace` | 호스트나 기존 자동화가 소비하는 정확한 접두어를 선언한다. |
-| `repositoryNameRule` | `repo-identity`에서 대상 저장소나 조직의 명명 규칙을 검사할 때 쓴다. `source`에 규칙의 출처를, `pattern`에 이름 전체를 검사할 정규식 문자열을 적는다. |
-| `repositoryNameException` | `repo-identity`에서 플랫폼이 요구하는 정확한 저장소 이름을 검사할 때 쓴다. |
-| `commitConvention` | 외부 기여 대상이 사용하는 `upstream-area`와 실제 area 목록을 선언한다. |
+| 검사 | 선택 필드 | 값과 조건 |
+| --- | --- | --- |
+| 브랜치 | `baseRef` | 비어 있지 않은 Git ref 또는 revision 문자열이다. 요청에 `context.baseRef`가 있으면 그 값을 우선한다. 작업에 맞는 시작점을 지정하고 선택한 worktree에서 커밋으로 해석되는지 확인한다. |
+| 브랜치 | `branchNameRule` | `source`와 `pattern`이 있는 객체다. `source`는 실제 규칙을 찾을 수 있는 비어 있지 않은 문자열이다. `pattern`은 유니코드 모드에서 유효한 JavaScript 정규식 문자열이다. 패턴은 접두어를 포함한 최종 브랜치 이름 전체와 일치해야 한다. |
+| 브랜치 | `branchNamespace` | `prefix`·`source`·`scope`·`expires`가 있는 객체다. `prefix`는 끝의 `/`를 포함한 정확한 접두어이며 공백이나 제어 문자를 넣을 수 없다. 선택 필드 `kind`는 `host` 또는 `automation`이며 생략하면 `host`로 본다. |
+| 커밋 메시지 | `commitConvention` | `style: "upstream-area"`와 `areas`·`source`·`scope`·`expires`가 있는 객체다. `areas`는 비어 있지 않은 배열이다. 각 영역은 영문자나 숫자로 시작하고 영문자·숫자·`.`·`_`·`/`·`-`만 사용하는 고유 문자열이다. 검사기는 선언한 영역과 제목의 영역을 그대로 대조한다. |
+| PR | 해당 없음 | 요청의 `pr` 또는 `pr-create` 후보에서 식별값과 문안을 확인한다. |
 
-기존 `readmeProfile`의 `default`와 `compact` 값은 호환 입력으로 읽는다.
-README의 내용과 배치는 독자가 하려는 일에 맞춘다.
-README의 기본 작성 지침과 예시는 단독 스킬 `create-readme`에서 읽는다.
-README 기계 검사 안내도 `create-readme`에서 제공한다.
+제품 파일에는 `sources`, `outputBoundaries`, `readmeProfile`, `repositoryNameRule`, `repositoryNameException`처럼 다른 작업이 쓰는 필드를 함께 둘 수 있다.
+각 검사는 현재 작업에서 쓰는 필드를 검증하며 나머지 필드를 공유 입력으로 받는다.
+대상 명명 규칙은 [제품 파일 예시](../assets/product.example.json)와 [브랜치 검사 요청](checker.md#브랜치-이름-검사-예시)에서 확인할 수 있다.
 
 ## 직접 검사에 제품 입력 제공
 
 대상별 검사 명령에서 `context.productPath` 또는 `--product <path>`로 JSON 파일을 지정한다.
-각 명령의 입력과 옵션은 [읽기 전용 검사](checker.md)에 있다.
+상대 제품 경로는 지정한 `context.repository` 또는 `--repository`를 기준으로 해석한다.
+저장소 경로를 생략하면 명령을 실행한 현재 디렉터리가 기준이다.
+검사기가 파일을 읽지 못하면 선택한 worktree와 실제 입력 경로를 확인한다. [읽기 전용 검사](checker.md)
 
-## 선택과 예외
+## 외부 계약의 좁은 예외
 
-대상 저장소의 규칙과 플랫폼 계약에서 실제로 소비하는 값이 있는지 확인한다.
-선택 항목에는 그 차이를 설명하는 데이터만 둔다.
-한 사용자의 기록이나 출력은 실제 Git 제외 경로나 저장소 밖에 둔다.
+`branchNamespace`와 `commitConvention`의 `source`·`scope`·`expires`는 비어 있지 않은 한 줄 문자열로 적는다.
+에이전트는 원문에서 규칙이나 예외의 대상, 적용 범위와 유효 기간을 확인한다.
+`approved: true` 같은 표시는 계약의 근거를 대신할 수 없다.
+필요한 원문을 읽지 못했으면 일반 기준으로 가능한 초안이나 추가로 확인할 항목을 제시한다.
 
-### 외부 계약의 좁은 예외
+## 기존 번들 입력
 
-- `commitConvention`에는 `style: "upstream-area"`와 실제 `areas`를 사용한다.
-- `branchNamespace`에는 실제 `prefix`를 쓴다. `kind`는 `host` 또는 `automation`이며 생략하면 `host`다.
-
-저장소의 정확한 이름에 대한 예외는 `repo-identity`의 검사 안내를 따른다.
-
-각 예외의 `source`, `scope`, `expires`에 근거와 적용 범위를 적는다.
-에이전트는 예외를 사용할 때 원문이 현재 대상에 적용되는지 확인한다.
+기존 번들을 선택하려면 공용 명령에 매니페스트 경로를 명시한다. [기존 번들 선택](checker.md#기존-번들-선택)
+이렇게 선택한 번들로 검사할 때 제품 파일에 `bundle`이 있으면 `version`과 `sha256`의 형식을 확인한다.
+`version`은 비어 있지 않은 문자열이고 `sha256`은 소문자 16진수 64자리 문자열이다.

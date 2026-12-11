@@ -9,8 +9,10 @@ export class Missing extends Error {}
 
 export function fields(object, required, optional = [], label = 'input') {
   if (!object || typeof object !== 'object' || Array.isArray(object)) throw Error(label + ' must be an object');
-  for (const key of Object.keys(object)) {
-    if (![...required, ...optional].includes(key)) throw Error(label + ': unknown field ' + key);
+  if (optional) {
+    for (const key of Object.keys(object)) {
+      if (!required.includes(key) && !optional.includes(key)) throw Error(label + ': unknown field ' + key);
+    }
   }
   for (const key of required) if (!Object.hasOwn(object, key)) throw new Missing(label + ': missing ' + key);
 }
@@ -59,8 +61,10 @@ export function requestFrom(value, argv, defaultBundlePath, { source = false, al
   if (!value.sources.length) throw new Missing('At least one source is required');
   for (const s of value.sources) {
     if (!s || !checks[value.check].includes(s.kind)) throw Error('Unsupported source kind for ' + value.check);
-    fields(s, ['kind',...sourceKeys[s.kind]], [], s.kind);
-    for (const key of sourceKeys[s.kind]) {
+    const required = sourceKeys[s.kind];
+    const optional = s.kind === 'pr-create' ? ['headRepository'] : [];
+    fields(s, ['kind', ...required], optional, s.kind);
+    for (const key of [...required, ...optional.filter(key => Object.hasOwn(s, key))]) {
       if (key === 'number') {
         if (!Number.isSafeInteger(s.number) || s.number < 1) throw Error('Invalid PR number');
       } else if (key === 'draft') {
@@ -68,8 +72,8 @@ export function requestFrom(value, argv, defaultBundlePath, { source = false, al
       } else {
         string(s[key], key, {empty:['text','title','body'].includes(key)});
         if (key.endsWith('Oid') && !oidPattern.test(s[key])) throw Error('Expected full Git OID: ' + key);
-        if (s.kind === 'pr-create' && key === 'repository' && (!/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_.-]+$/.test(s.repository)
-            || ['.', '..'].includes(s.repository.split('/')[1]))) throw Error('Expected a GitHub owner/repo');
+        if ((key === 'repository' || key === 'headRepository') && (!/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_.-]+$/.test(s[key])
+            || ['.', '..'].includes(s[key].split('/')[1]))) throw Error('Expected a GitHub owner/repo: ' + key);
         if (s.kind === 'pr-create' && key.endsWith('Ref') && !creationRef(s[key])) throw Error('Expected a full Git branch ref: ' + key);
       }
     }
@@ -78,53 +82,63 @@ export function requestFrom(value, argv, defaultBundlePath, { source = false, al
   return {...value,context};
 }
 
-export function productFrom(product) {
-  fields(product, ['schemaVersion'], ['bundle','sources','baseRef','outputBoundaries','readmeProfile','branchNamespace','repositoryNameException','repositoryNameRule','commitConvention'], 'product');
+function contractEvidence(value, label) {
+  for (const key of ['source', 'scope', 'expires']) {
+    string(value[key], label + '.' + key);
+    if (/[\x00-\x1f\x7f\u2028\u2029]/u.test(value[key])) throw Error('Invalid ' + label + '.' + key);
+  }
+}
+
+function branchProduct(product) {
+  const selected = {};
+  if ('baseRef' in product) selected.baseRef = string(product.baseRef, 'product.baseRef');
+  if ('branchNamespace' in product) {
+    const namespace = product.branchNamespace;
+    fields(namespace, ['prefix', 'source', 'scope', 'expires'], ['kind'], 'product.branchNamespace');
+    string(namespace.prefix, 'product.branchNamespace.prefix');
+    contractEvidence(namespace, 'product.branchNamespace');
+    if ('kind' in namespace && !['host', 'automation'].includes(namespace.kind))
+      throw Error('product.branchNamespace.kind must be host or automation');
+    if (!namespace.prefix.endsWith('/') || /[\s\x00-\x1f\x7f]/u.test(namespace.prefix))
+      throw Error('product.branchNamespace.prefix must be an exact prefix with its final slash');
+    selected.branchNamespace = namespace;
+  }
+  if ('branchNameRule' in product) {
+    const rule = product.branchNameRule;
+    fields(rule, ['source', 'pattern'], [], 'product.branchNameRule');
+    string(rule.source, 'product.branchNameRule.source');
+    string(rule.pattern, 'product.branchNameRule.pattern');
+    let expression;
+    try {
+      expression = new RegExp(rule.pattern, 'u');
+    } catch (error) {
+      throw Error('Invalid product.branchNameRule.pattern: ' + error.message);
+    }
+    selected.branchNameRule = { source: rule.source, pattern: `^(?:${expression.source})(?![\\s\\S])` };
+  }
+  return selected;
+}
+
+export function productFrom(product, check, { legacyBundle = false } = {}) {
+  fields(product, ['schemaVersion'], null, 'product');
   if (product.schemaVersion !== 1) throw new Missing('Unsupported product schemaVersion (expected 1)');
-  if ('bundle' in product) {
+  if (legacyBundle && 'bundle' in product) {
     fields(product.bundle, ['version','sha256'], [], 'product.bundle');
     string(product.bundle.version, 'product.bundle.version');
     if (typeof product.bundle.sha256 !== 'string' || !digestPattern.test(product.bundle.sha256))
       throw Error('Invalid product.bundle.sha256');
   }
-  if ('sources' in product) {
-    if (!Array.isArray(product.sources)) throw Error('product.sources must be an array');
-    for (const s of product.sources) string(s, 'evidence location');
-  }
-  if ('baseRef' in product) string(product.baseRef,'product.baseRef');
-  if ('readmeProfile' in product && !['default','compact'].includes(product.readmeProfile)) throw Error('Unknown README profile');
-  const contractEvidence = (value, label) => {
-    for (const key of ['source','scope','expires']) {
-      string(value[key],label+'.'+key);
-      if (/[\x00-\x1f\x7f\u2028\u2029]/u.test(value[key])) throw Error('Invalid '+label+'.'+key);
-    }
-  };
-  if ('commitConvention' in product) {
+  if (check === 'branch') return branchProduct(product);
+  if (check === 'commit-message' && 'commitConvention' in product) {
     const convention=product.commitConvention;
-    fields(convention,['style','areas','source','scope','expires'],[],'commitConvention');
-    if (convention.style!=='upstream-area') throw Error('Unknown upstream commit convention');
+    fields(convention,['style','areas','source','scope','expires'],[],'product.commitConvention');
+    if (convention.style!=='upstream-area') throw Error('product.commitConvention.style must be upstream-area');
     if (!Array.isArray(convention.areas) || !convention.areas.length
         || convention.areas.some(area=>typeof area!=='string' || !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(area) || /[\s\x00-\x1f\x7f]/u.test(area))
         || new Set(convention.areas).size!==convention.areas.length)
       throw Error('Upstream commit areas must be unique literal identifiers.');
-    contractEvidence(convention,'commitConvention');
+    contractEvidence(convention, 'product.commitConvention');
+    return { commitConvention: convention };
   }
-  if ('outputBoundaries' in product) {
-    if (!Array.isArray(product.outputBoundaries)) throw Error('outputBoundaries must be an array');
-    for (const b of product.outputBoundaries) {
-      fields(b,['path','purpose','lifetime'],[],'output boundary');
-      relativeName(string(b.path,'output boundary path').replace(/\/$/, ''));
-      string(b.purpose,'output purpose'); string(b.lifetime,'output lifetime');
-    }
-  }
-  if ('branchNamespace' in product) {
-    fields(product.branchNamespace,['prefix','source','scope','expires'],['kind'],'branchNamespace');
-    string(product.branchNamespace.prefix,'branchNamespace.prefix');
-    contractEvidence(product.branchNamespace,'branchNamespace');
-    if ('kind' in product.branchNamespace && !['host','automation'].includes(product.branchNamespace.kind))
-      throw Error('Namespace kind must be host or automation.');
-    if (!product.branchNamespace.prefix.endsWith('/') || /[\s\x00-\x1f\x7f]/u.test(product.branchNamespace.prefix))
-      throw Error('Namespace prefix must identify an exact prefix with its final slash.');
-  }
-  return product;
+  return {};
 }

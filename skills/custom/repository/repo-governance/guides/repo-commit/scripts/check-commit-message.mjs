@@ -33,7 +33,7 @@ export const criterion = {
   kind: 'commit-message',
   ruleId: 'K4',
   evaluate: commit,
-  question: "What type and summary best explain the actual diff under the default Korean convention or verified upstream contract? Include an impact or migration when users need to act.",
+  question: "Which format and summary explain the actual diff under the applicable convention? Use the language requested by the user, required by the repository, or Korean by default. Describe impact and any required migration.",
   requiredEvidence: [
     "actual parent, staged blobs and diff for this commit invocation",
     "current scope usage, change purpose, affected users and related issue or revert target",

@@ -36,13 +36,15 @@ sequenceDiagram
 
 경로는 스킬 루트 기준이다.
 공용 CLI는 요청에서 지정한 검사 모듈을 호출한다.
-저장소 이름과 설명은 `repo-identity`, README는 `create-readme`, 파일 편입은 `repository-artifacts`에서 검사한다.
+저장소 이름·설명·GitHub Topics는 `repo-identity`, README는 `create-readme`, 파일 편입은 `repository-artifacts`에서 검사한다.
 각 검사는 필요한 스킬의 실행 파일에 요청을 전달한다.
 검사 명령은 전달된 자료와 Git 후보를 읽는다.
+공용 제품 설정을 전달하면 선택한 검사에 필요한 필드를 검증한다.
 
 ## 결과의 범위
 
 [검사기](checker.md)가 반환하는 내용 해시와 OID는 실제 읽은 후보를 식별한다.
+PR의 head와 base 커밋은 호출자가 원격 자료와 대조해 전달한다.
 내용·worktree·기준 ref가 달라졌다면 현재 작업에 필요한 근거를 다시 확인한다.
 검사 결과는 읽은 후보의 상태를 설명한다.
 실제 변경과 저장소에서 요구하는 조건은 Git과 호스트가 처리한다.

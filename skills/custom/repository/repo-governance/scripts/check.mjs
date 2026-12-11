@@ -8,7 +8,9 @@ const checkModules = new Map([
 ]);
 
 export async function loadCriterion(kind) {
-  if (kind === 'name' || kind === 'description') throw new Missing('Use the repo-identity skill for repository name and description checks.');
+  if (['name', 'description', 'topics'].includes(kind)) {
+    throw new Missing('Use the repo-identity skill for repository name, description and topics checks.');
+  }
   if (kind === 'readme') throw new Missing('Use the create-readme skill for the README check.');
   if (kind === 'file-scope') throw new Missing('Use the repository-artifacts skill for the file-scope check.');
   const module = await checkModules.get(kind)?.();

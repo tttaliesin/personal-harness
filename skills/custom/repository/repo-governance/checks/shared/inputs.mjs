@@ -78,7 +78,7 @@ async function physical(root,target) {
   }
   return dest;
 }
-export async function loadCriteria(context, seen) {
+export async function loadCriteria({ context, check }, seen) {
   const cwd=path.resolve(context.repository ?? '.');
   const manifestPath=await realpath(path.resolve(cwd,context.bundlePath));
   const raw=await fileBytes(manifestPath);
@@ -110,16 +110,16 @@ export async function loadCriteria(context, seen) {
     if (f.path===policyPath) policy=JSON.parse(utf8(bytes));
   }
   for (const name of requiredBundleFiles) if (!names.has(name)) throw new Missing('Required resource missing from bundle: '+name);
-  return {policy: validatePolicy(policy, m.version), product: await readProduct(cwd, context.productPath, seen)};
+  return {policy: validatePolicy(policy, m.version), product: await readProduct(cwd, context, check, seen)};
 }
 
-export async function loadSourceCriteria(context, seen) {
+export async function loadSourceCriteria({ context, check }, seen) {
   const root = await realpath(runtimeRoot);
   const source = await physical(root, path.join(root, policyPath));
   const bytes = await fileBytes(source);
   seen.push(observed('source-policy', source, sha(bytes)));
   const policy = validatePolicy(JSON.parse(utf8(bytes)), rulesVersion);
-  const product = await readProduct(path.resolve(context.repository ?? '.'), context.productPath, seen);
+  const product = await readProduct(path.resolve(context.repository ?? '.'), context, check, seen);
   return {policy, product};
 }
 
@@ -133,12 +133,17 @@ function validatePolicy(policy, version) {
   return policy;
 }
 
-async function readProduct(cwd, productPath, seen) {
+async function readProduct(cwd, { productPath, bundlePath }, check, seen) {
   if (!productPath) return;
   const p = await realpath(path.resolve(cwd, productPath));
   const bytes = await fileBytes(p);
   seen.push(observed('product', p, sha(bytes)));
-  return productFrom(JSON.parse(utf8(bytes)));
+  const input = JSON.parse(utf8(bytes));
+  const product = productFrom(input, check, { legacyBundle: Boolean(bundlePath) });
+  if (product.branchNameRule) {
+    seen.push(observed('branch-name-rule', product.branchNameRule.source, sha(JSON.stringify(input.branchNameRule))));
+  }
+  return product;
 }
 async function git(repo,args,accepted=[0]) {
   const options={cwd:repo,encoding:'buffer',windowsHide:true,maxBuffer:64*1024*1024,
@@ -220,8 +225,14 @@ export async function readInput({check,sources,context},product,seen) {
     return {target,pr:s};
   }
   if (s.kind==='pr-create') {
-    const target='https://github.com/'+s.repository+'/compare/'+encodeURIComponent(s.baseRef)+'...'+encodeURIComponent(s.headRef);
-    seen.push(observed('pr-head',s.repository+'@'+s.headRef,s.headOid),observed('pr-base',s.repository+'@'+s.baseRef,s.baseOid),
+    const headRepository = s.headRepository ?? s.repository;
+    const headTarget = headRepository + '@' + s.headRef;
+    const baseTarget = s.repository + '@' + s.baseRef;
+    const sameRepository = headRepository.toLowerCase() === s.repository.toLowerCase();
+    const target = sameRepository
+      ? 'https://github.com/' + s.repository + '/compare/' + encodeURIComponent(s.baseRef) + '...' + encodeURIComponent(s.headRef)
+      : baseTarget + '...' + headTarget;
+    seen.push(observed('pr-head',headTarget,s.headOid),observed('pr-base',baseTarget,s.baseOid),
       observed('pr-title',target,sha(s.title)),observed('pr-body',target,sha(s.body)),observed('pr-draft',target,sha(JSON.stringify(s.draft))));
     return {target,pr:s};
   }

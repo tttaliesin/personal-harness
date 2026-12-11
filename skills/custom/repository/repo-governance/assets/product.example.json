@@ -1,5 +1,9 @@
 {
   "schemaVersion": 1,
   "sources": [],
-  "outputBoundaries": []
+  "outputBoundaries": [],
+  "branchNameRule": {
+    "source": "CONTRIBUTING.md#branch-names",
+    "pattern": "^(?:feature|fix)/[A-Z]+-[0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*$"
+  }
 }
